@@ -4,3 +4,4 @@ python-multipart
 pypdf
 pydantic
 openpyxl
+reportlab>=4.2,<5

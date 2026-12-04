@@ -7,3 +7,4 @@ python-dotenv
 pypdf
 openpyxl
 PyMuPDF==1.28.2
+reportlab>=4.2,<5

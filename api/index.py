@@ -1253,3 +1253,18 @@ async def generate_document(
                 f"{exc}"
             ),
         )
+
+@app.post("/api/documents/generate-pdf")
+def generate_pdf_document(payload: dict):
+    from tempfile import TemporaryDirectory
+    from fastapi.responses import Response
+    from pdf_export import workbook_to_pdf
+    try:
+        with TemporaryDirectory() as directory:
+            workbook = generate_excel(payload, output_directory=directory)
+            content = workbook_to_pdf(workbook)
+            filename = workbook.with_suffix('.pdf').name
+        return Response(content=content, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{filename}"'})
+    except Exception as exc:
+        print(f"PDF generation failed: {exc}")
+        raise HTTPException(status_code=500, detail="Unable to generate PDF.") from exc

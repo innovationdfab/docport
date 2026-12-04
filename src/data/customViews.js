@@ -1,4 +1,4 @@
-export const customViewsHtml = `
+﻿export const customViewsHtml = `
 <div id="fixedInvoiceView">
   <div class="invoice-sheet-inner">
 

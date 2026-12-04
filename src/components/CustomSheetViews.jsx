@@ -2267,6 +2267,23 @@ const shippingBillDate =
           }
 
 
+          // DOC_PORT_DYNAMIC_MATERIAL_CHECKBOXES
+          const materialFlags = lineItems.map(item => {
+            const source = [item?.material, item?.description]
+              .filter(value => !isMissing(value)).join(' ')
+            return [/\b(?:aluminium|aluminum)\b|\b(?:6061|6082|7075|5083)\b|\b(?:en\s*)?aw[-\s]?\d+|\bal[-\s]?mg/i.test(source), /\bstainless\b|\bsteel\b|\baisi\b|\bsus\s*\d*\b|\b(?:ss\s*)?(?:304l?|316l?|321|410|430)\b|17[-\s]?4\s*ph|42crmo4|\bs(?:235|275|355)\b/i.test(source)]
+          })
+          const allKnown = materialFlags.length > 0 && materialFlags.every(flags => flags.some(Boolean))
+          ;['Aluminum', 'Steel'].forEach((material, index) => {
+            const row = findRow(alumTable, `Does the product contain ${material}?`)
+            const boxes = row?.querySelectorAll('.checkline')
+            if (boxes?.length === 2) {
+              const present = materialFlags.some(flags => flags[index])
+              boxes[0].classList.toggle('checked', allKnown && !present)
+              boxes[1].classList.toggle('checked', present)
+            }
+          })
+
           const weightRow =
             findRow(
               alumTable,

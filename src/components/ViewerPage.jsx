@@ -859,7 +859,9 @@ export default function ViewerPage({
 
   const handleDownloadExcel =
     useCallback(
-      async () => {
+      async (format = 'xlsx') => {
+        const isPdf = format === 'pdf'
+        const label = isPdf ? 'PDF' : 'Excel'
         if (
           !documentData
         ) {
@@ -885,7 +887,7 @@ export default function ViewerPage({
 
 
           showToast(
-            'Preparing Excel download...'
+            `Preparing ${label} download...`
           )
 
 
@@ -1031,7 +1033,7 @@ export default function ViewerPage({
 
  const response =
             await fetch(
-              `${API_BASE_URL}/api/documents/generate`,
+              `${API_BASE_URL}/api/documents/${isPdf ? 'generate-pdf' : 'generate'}`,
 
               {
                 method:
@@ -1054,7 +1056,7 @@ export default function ViewerPage({
             !response.ok
           ) {
             let errorMessage =
-              'Excel generation failed.'
+              `${label} generation failed.`
 
 
             const contentType =
@@ -1113,7 +1115,7 @@ export default function ViewerPage({
             blob.size === 0
           ) {
             throw new Error(
-              'Backend returned an empty Excel file.'
+              `Backend returned an empty ${label} file.`
             )
           }
 
@@ -1142,8 +1144,7 @@ export default function ViewerPage({
             url
 
           link.download =
-            fileName ||
-            'Export_Documents.xlsx'
+            isPdf ? (fileName || 'Export_Documents.pdf').replace(/\.xlsx$/i, '.pdf') : (fileName || 'Export_Documents.xlsx')
 
 
           document.body
@@ -1170,7 +1171,7 @@ export default function ViewerPage({
 
 
           showToast(
-            'Excel downloaded.'
+            `${label} downloaded.`
           )
         } catch (
           error
@@ -1184,7 +1185,7 @@ export default function ViewerPage({
 
           showToast(
             error?.message ||
-              'Unable to download Excel.'
+              `Unable to download ${label}.`
           )
         } finally {
           setGeneratingExcel(
@@ -1285,7 +1286,7 @@ export default function ViewerPage({
             className="btn download"
             type="button"
             onClick={
-              handleDownloadExcel
+              () => handleDownloadExcel('xlsx')
             }
             disabled={
               generatingExcel
@@ -1308,6 +1309,7 @@ export default function ViewerPage({
                 : 'Download Excel'
             }
           </button>
+          <button className="btn download" type="button" disabled={generatingExcel} onClick={() => handleDownloadExcel('pdf')}>Download PDF</button>
         </div>
       </header>
 

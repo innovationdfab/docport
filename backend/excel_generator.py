@@ -1119,21 +1119,23 @@ def build_excel_updates(payload):
         else {}
     )
 
-    first_part = clean(
-        first_item.get(
-            "part_number"
-        )
-    )
+    title_description = clean(first_item.get("description")) or ""
+    title_part = clean(first_item.get("part_number")) or ""
+    title_material = clean(first_item.get("material")) or ""
 
-    first_title = (
-        clean(
-            first_item.get(
-                "description"
-            )
-        )
-        or first_part
-        or ""
-    )
+    title_parts = []
+    lower_description = title_description.lower()
+
+    if title_part and f"part #{title_part}".lower() not in lower_description and f"part {title_part}".lower() not in lower_description:
+        title_parts.append(f"Part #{title_part}")
+
+    if title_description:
+        title_parts.append(title_description)
+
+    if title_material and "material:" not in lower_description and title_material.lower() not in lower_description:
+        title_parts.append(f"Material: {title_material}")
+
+    first_title = "\n".join(title_parts)
 
     updates = {}
 
@@ -2102,6 +2104,19 @@ def build_excel_updates(payload):
                 "\n".join(lines)
             )
 
+    # DOC_PORT_DYNAMIC_MATERIAL_CHECKBOXES
+    material_flags = []
+    for item in line_items:
+        source = " ".join(clean(item.get(key)) or "" for key in ("material", "description"))
+        material_flags.append((bool(re.search(r"\b(?:aluminium|aluminum)\b|\b(?:6061|6082|7075|5083)\b|\b(?:en\s*)?aw[-\s]?\d+|\bal[-\s]?mg", source, re.I)),
+                               bool(re.search(r"\bstainless\b|\bsteel\b|\baisi\b|\bsus\s*\d*\b|\b(?:ss\s*)?(?:304l?|316l?|321|410|430)\b|17[-\s]?4\s*ph|42crmo4|\bs(?:235|275|355)\b", source, re.I))))
+    all_known = bool(material_flags) and all(any(flags) for flags in material_flags)
+    def material_boxes(index):
+        present = any(flags[index] for flags in material_flags)
+        return ("☑" if all_known and not present else "☐", "☑" if present else "☐")
+    aluminum_no, aluminum_yes = material_boxes(0)
+    steel_no, steel_yes = material_boxes(1)
+
     alum_product_text = "Product :-"
 
     if alum_product_entries:
@@ -2124,6 +2139,9 @@ def build_excel_updates(payload):
             "product"
         ]:
             alum_product_text,
+
+        "A3": f"1) Does the product contain Aluminum?    No {aluminum_no} / Yes {aluminum_yes}   (go to question 3)        According to the product this field is to be updated",
+        "A4": f"2) Does the product contain Steel?    No {steel_no} / Yes {steel_yes}   (go to question 4)        According to the product this field is to be updated",
 
         CELLS[
             "alum"
@@ -3660,7 +3678,8 @@ def validate_generated_xlsx(
 # ============================================================
 
 def generate_excel(
-    payload
+    payload,
+    output_directory=None,
 ):
     if not (
         TEMPLATE_PATH.exists()
@@ -3671,7 +3690,8 @@ def generate_excel(
             f"{TEMPLATE_PATH}"
         )
 
-    GENERATED_DIR.mkdir(
+    output_directory = Path(output_directory) if output_directory is not None else GENERATED_DIR
+    output_directory.mkdir(
         parents=True,
         exist_ok=True,
     )
@@ -3709,7 +3729,7 @@ def generate_excel(
     )
 
     output_path = (
-        GENERATED_DIR
+        output_directory
         /
         (
             "Export_Documents_"
