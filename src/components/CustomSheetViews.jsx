@@ -1127,8 +1127,8 @@ const shippingBillDate =
           if (carriageTable) {
             setNormalValue(
               carriageTable
-                .rows?.[3]
-                ?.cells?.[0],
+                .rows?.[0]
+                ?.cells?.[1],
               invoice.carrier ||
                 'DHL'
             )

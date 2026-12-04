@@ -1684,6 +1684,15 @@ def build_excel_updates(payload):
             ]
         ] = "0"
 
+    # Invoice shipping fields: same two-row layout as the preview.
+    invoice_updates.update({
+        "C20": invoice.get("carrier") or "DHL",
+        "A21": "Vessel / Flight No.",
+        "C21": "",
+        "A22": "Place of Receipt by pre-carrier",
+        "A23": "",
+    })
+
     updates[
         SHEETS[
             "invoice"
@@ -3815,6 +3824,23 @@ def generate_excel(
                     changes,
                 )
             )
+
+            if sheet_name == SHEETS["invoice"]:
+                shipping_xml = patched_xml.decode("utf-8")
+                source = make_cell_pattern("A20").search(shipping_xml)
+                target = make_cell_pattern("A21").search(shipping_xml)
+                if not source or not target:
+                    raise ValueError("Invoice shipping label cells missing")
+                style = re.search(r'\bs="([0-9]+)"', source.group(1))
+                if not style:
+                    raise ValueError("Invoice shipping label style missing")
+                tag = target.group(1)
+                if re.search(r'\bs="[0-9]+"', tag):
+                    new_tag = re.sub(r'\bs="[0-9]+"', 's="' + style.group(1) + '"', tag, count=1)
+                else:
+                    new_tag = tag[:-1] + ' s="' + style.group(1) + '">'
+                shipping_xml = shipping_xml[:target.start(1)] + new_tag + shipping_xml[target.end(1):]
+                patched_xml = shipping_xml.encode("utf-8")
 
             patched_xml = (
                 optimize_generated_row_heights(

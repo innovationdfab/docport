@@ -418,40 +418,23 @@
             </colgroup>
 
             <tr>
-
-              <td class="label">
-                Pre-Carriage by
-              </td>
-
-              <td class="label">
-                Place of Receipt by pre-carrier
-              </td>
-
+              <td class="label">Pre-Carriage by</td>
+              <td class="label">DHL</td>
             </tr>
-
             <tr>
-              <td></td>
+              <td class="label">Vessel / Flight No.</td>
               <td></td>
             </tr>
-
             <tr>
-
-              <td class="label">
-                Vessel / Flight No.
-              </td>
-
-              <td class="label">
-                Port of Loading
-              </td>
-
+              <td class="label">Place of Receipt by pre-carrier</td>
+              <td class="label">Port of Loading</td>
             </tr>
-
             <tr>
-              <td>DHL</td>
+              <td></td>
               <td>Bengaluru</td>
             </tr>
 
-            <tr>
+          <tr>
 
               <td class="label">
                 Port of Discharge
